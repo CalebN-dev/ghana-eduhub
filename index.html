@@ -1,0 +1,2978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghana EduHub - Comprehensive Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4A49C7',
+                        'primary-light': '#8B8AE8',
+                        secondary: '#10B981',
+                        'secondary-dark': '#059669',
+                        accent: '#F59E0B',
+                        'accent-dark': '#D97706',
+                        'bg-light': '#FFFFFF',
+                        'bg-dark': '#181818',
+                        'surface-light': '#F8FAFC',
+                        'surface-dark': '#1E293B'
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'float': 'float 6s ease-in-out infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .slide-in-right { animation: slideInRight 0.5s ease-out; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .card-hover { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            transform-origin: center;
+        }
+        .card-hover:hover { 
+            transform: translateY(-8px) scale(1.02); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15); 
+        }
+        
+        .glass-effect {
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .loading-spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        @keyframes float { 
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #5D5CDE, #10B981);
+            animation: progress-glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes progress-glow {
+            from { box-shadow: 0 0 5px rgba(93, 92, 222, 0.3); }
+            to { box-shadow: 0 0 20px rgba(93, 92, 222, 0.6); }
+        }
+        
+        .markdown-content h3 { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 0.5rem 0; color: #5D5CDE; }
+        .markdown-content h4 { font-size: 1rem; font-weight: 600; margin: 0.75rem 0 0.5rem 0; }
+        .markdown-content p { margin: 0.5rem 0; line-height: 1.6; }
+        .markdown-content ul { margin: 0.5rem 0; padding-left: 1.5rem; }
+        .markdown-content li { margin: 0.25rem 0; }
+        .markdown-content code { background: #f1f5f9; padding: 0.125rem 0.25rem; border-radius: 0.25rem; font-size: 0.875rem; }
+        .dark .markdown-content code { background: #374151; }
+        
+        .notification-slide { animation: slideInFromRight 0.5s ease-out; }
+        @keyframes slideInFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        
+        .quiz-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .quiz-option:hover {
+            background: rgba(93, 92, 222, 0.1);
+            border-color: #5D5CDE;
+        }
+        .quiz-option.selected {
+            background: rgba(93, 92, 222, 0.2);
+            border-color: #5D5CDE;
+            border-width: 2px;
+        }
+        .quiz-option.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10B981;
+        }
+        .quiz-option.incorrect {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #EF4444;
+        }
+        
+        .achievement-badge {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            animation: badge-glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes badge-glow {
+            from { box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); }
+            to { box-shadow: 0 0 25px rgba(245, 158, 11, 0.6); }
+        }
+        
+        .study-streak {
+            background: linear-gradient(45deg, #10B981, #059669);
+        }
+        
+        .typing-indicator::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-surface-light dark:bg-surface-dark min-h-screen text-gray-900 dark:text-white transition-all duration-300">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-xl fixed top-0 left-0 right-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <i class="fas fa-graduation-cap text-primary text-3xl"></i>
+                        <div class="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full animate-pulse"></div>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-primary">Ghana EduHub</h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Learning Excellence</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="notificationBell" class="relative cursor-pointer hidden">
+                        <i class="fas fa-bell text-gray-600 dark:text-gray-300 text-xl hover:text-primary"></i>
+                        <span id="notificationCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </div>
+                    <div id="userAvatar" class="hidden">
+                        <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%235D5CDE'/><circle cx='16' cy='12' r='5' fill='white'/><path d='M6 26c0-5.5 4.5-10 10-10s10 4.5 10 10' fill='white'/></svg>" 
+                             alt="User Avatar" class="w-8 h-8 rounded-full border-2 border-primary">
+                    </div>
+                    <span id="userDisplay" class="text-sm font-medium hidden"></span>
+                    <button id="authToggle" class="text-primary hover:text-primary-dark font-medium transition-colors">
+                        <i class="fas fa-sign-in-alt mr-1"></i>Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-8">
+        <!-- Auth Modal -->
+        <div id="authModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50 backdrop-blur-sm">
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4 transform transition-all">
+                <div class="text-center mb-6">
+                    <i class="fas fa-graduation-cap text-primary text-4xl mb-4"></i>
+                    <h2 id="authTitle" class="text-2xl font-bold">Welcome to Ghana EduHub</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mt-2">Your journey to educational excellence starts here</p>
+                </div>
+                <form id="authForm" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Username</label>
+                        <input type="text" id="username" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base transition-all" required placeholder="Enter your username">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Password</label>
+                        <div class="relative">
+                            <input type="password" id="password" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base transition-all" required placeholder="Enter your password">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="registerFields" class="hidden space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Full Name</label>
+                            <input type="text" id="fullName" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base" placeholder="Enter your full name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Email Address</label>
+                            <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base" placeholder="Enter your email">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Grade Level</label>
+                                <select id="gradeLevel" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base">
+                                    <option value="">Select Grade</option>
+                                    <option value="primary">Primary (1-6)</option>
+                                    <option value="jhs">Junior High School (7-9)</option>
+                                    <option value="shs">Senior High School (10-12)</option>
+                                    <option value="tertiary">Tertiary</option>
+                                    <option value="teacher">Teacher</option>
+                                    <option value="parent">Parent</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Region</label>
+                                <select id="region" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base">
+                                    <option value="">Select Region</option>
+                                    <option value="greater-accra">Greater Accra</option>
+                                    <option value="ashanti">Ashanti</option>
+                                    <option value="western">Western</option>
+                                    <option value="central">Central</option>
+                                    <option value="volta">Volta</option>
+                                    <option value="eastern">Eastern</option>
+                                    <option value="northern">Northern</option>
+                                    <option value="upper-east">Upper East</option>
+                                    <option value="upper-west">Upper West</option>
+                                    <option value="brong-ahafo">Brong Ahafo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Preferred Language</label>
+                            <select id="preferredLanguage" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base">
+                                <option value="english">English</option>
+                                <option value="twi">Twi (Akan)</option>
+                                <option value="ga">Ga</option>
+                                <option value="ewe">Ewe</option>
+                                <option value="hausa">Hausa</option>
+                                <option value="dagbani">Dagbani</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" id="authSubmit" class="w-full bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white py-3 rounded-xl font-medium transition-all transform hover:scale-105">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                </form>
+                <p class="text-center mt-6 text-sm">
+                    <span id="authToggleText">Don't have an account?</span>
+                    <button id="toggleAuthMode" class="text-primary hover:text-primary-dark font-medium ml-1 underline">Sign up</button>
+                </p>
+                <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="max-w-7xl mx-auto px-4 hidden">
+            <!-- Welcome Section with Stats -->
+            <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                <div class="lg:col-span-2 bg-gradient-to-br from-primary via-primary-dark to-purple-600 rounded-2xl p-8 text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -translate-y-16 translate-x-16"></div>
+                    <div class="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-10 rounded-full translate-y-12 -translate-x-12"></div>
+                    <div class="relative z-10">
+                        <h2 class="text-3xl font-bold mb-2">Welcome back, <span id="welcomeUserName">Student</span>! 🎓</h2>
+                        <p class="opacity-90 mb-4">Continue your learning journey and achieve excellence</p>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-fire text-orange-300 mr-2"></i>
+                                <span class="text-sm">Streak: <span id="studyStreak" class="font-bold">0</span> days</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-300 mr-2"></i>
+                                <span class="text-sm">Level: <span id="userLevel" class="font-bold">1</span></span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-trophy text-yellow-300 mr-2"></i>
+                                <span class="text-sm">Points: <span id="userPoints" class="font-bold">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg">
+                        <h3 class="font-bold text-lg mb-4">Today's Goal</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span>Study Progress</span>
+                                <span id="dailyProgress">0/3 hours</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                                <div id="dailyProgressBar" class="progress-bar h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-600 dark:text-gray-400">Keep going! You're doing great! 💪</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg">
+                        <h3 class="font-bold text-lg mb-4">Quick Actions</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="switchTab('quiz')" class="p-3 bg-gradient-to-r from-green-400 to-green-500 text-white rounded-lg text-sm font-medium hover:from-green-500 hover:to-green-600 transition-all">
+                                <i class="fas fa-brain mb-1"></i><br>Take Quiz
+                            </button>
+                            <button onclick="switchTab('tutor')" class="p-3 bg-gradient-to-r from-blue-400 to-blue-500 text-white rounded-lg text-sm font-medium hover:from-blue-500 hover:to-blue-600 transition-all">
+                                <i class="fas fa-robot mb-1"></i><br>AI Tutor
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <div class="grid lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Study Notes</p>
+                            <p class="text-3xl font-bold text-primary" id="notesCount">0</p>
+                            <p class="text-xs text-green-500 mt-1">
+                                <i class="fas fa-arrow-up mr-1"></i>+2 this week
+                            </p>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-xl">
+                            <i class="fas fa-sticky-note text-primary text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Quizzes Taken</p>
+                            <p class="text-3xl font-bold text-secondary" id="quizzesCount">0</p>
+                            <p class="text-xs text-green-500 mt-1">
+                                <i class="fas fa-arrow-up mr-1"></i>Average: 85%
+                            </p>
+                        </div>
+                        <div class="bg-secondary bg-opacity-10 p-3 rounded-xl">
+                            <i class="fas fa-brain text-secondary text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Study Groups</p>
+                            <p class="text-3xl font-bold text-accent">3</p>
+                            <p class="text-xs text-blue-500 mt-1">
+                                <i class="fas fa-users mr-1"></i>12 members
+                            </p>
+                        </div>
+                        <div class="bg-accent bg-opacity-10 p-3 rounded-xl">
+                            <i class="fas fa-users text-accent text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Achievements</p>
+                            <p class="text-3xl font-bold text-purple-500" id="achievementsCount">0</p>
+                            <p class="text-xs text-purple-500 mt-1">
+                                <i class="fas fa-medal mr-1"></i>Unlock more!
+                            </p>
+                        </div>
+                        <div class="bg-purple-500 bg-opacity-10 p-3 rounded-xl">
+                            <i class="fas fa-trophy text-purple-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg mb-8 overflow-hidden">
+                <div class="flex overflow-x-auto scrollbar-hide">
+                    <button onclick="switchTab('overview')" class="tab-btn flex-shrink-0 px-6 py-4 font-medium border-b-3 border-primary text-primary bg-primary bg-opacity-5" data-tab="overview">
+                        <i class="fas fa-chart-line mr-2"></i>Overview
+                    </button>
+                    <button onclick="switchTab('notes')" class="tab-btn flex-shrink-0 px-6 py-4 font-medium border-b-3 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700" data-tab="notes">
+                        <i class="fas fa-sticky-note mr-2"></i>Study Notes
+                    </button>
+                    <button onclick="switchTab('quiz')" class="tab-btn flex-shrink-0 px-6 py-4 font-medium border-b-3 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700" data-tab="quiz">
+                        <i class="fas fa-brain mr-2"></i>Quizzes
+                    </button>
+                    <button onclick="switchTab('tutor')" class="tab-btn flex-shrink-0 px-6 py-4 font-medium border-b-3 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700" data-tab="tutor">
+                        <i class="fas fa-robot mr-2"></i>AI Tutor
+                    </button>
+                    <button onclick="switchTab('language')" class="tab-btn flex-shrink-0 px-6 py-4 font-medium border-b-3 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700" data-tab="language">
+                        <i class="fas fa-language mr-2"></i>Languages
+                    </button>
+                    <button onclick="switchTab('schedule')" class="tab-btn flex-shrink-0 px-6 py-4 font-medium border-b-3 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700" data-tab="schedule">
+                        <i class="fas fa-calendar mr-2"></i>Schedule
+                    </button>
+                    <button onclick="switchTab('groups')" class="tab-btn flex-shrink-0 px-6 py-4 font-medium border-b-3 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700" data-tab="groups">
+                        <i class="fas fa-users mr-2"></i>Groups
+                    </button>
+                    <button onclick="switchTab('resources')" class="tab-btn flex-shrink-0 px-6 py-4 font-medium border-b-3 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700" data-tab="resources">
+                        <i class="fas fa-book-open mr-2"></i>Resources
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Overview Tab -->
+                <div id="overviewTab" class="tab-panel">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <div class="space-y-6">
+                            <!-- Recent Activity -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold mb-4">Recent Activity</h3>
+                                <div id="recentActivity" class="space-y-4">
+                                    <div class="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                        <div class="bg-green-500 p-2 rounded-full">
+                                            <i class="fas fa-check text-white text-sm"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-medium">Completed Mathematics Quiz</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">Score: 85% • 2 hours ago</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                        <div class="bg-blue-500 p-2 rounded-full">
+                                            <i class="fas fa-sticky-note text-white text-sm"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-medium">Added Science Notes</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">Topic: Photosynthesis • 5 hours ago</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                        <div class="bg-purple-500 p-2 rounded-full">
+                                            <i class="fas fa-language text-white text-sm"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-medium">Practiced Twi Language</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">15 minutes • Yesterday</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Achievements -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold mb-4">Latest Achievements</h3>
+                                <div id="achievementsList" class="grid grid-cols-2 gap-4">
+                                    <div class="achievement-badge text-white p-4 rounded-xl text-center">
+                                        <i class="fas fa-medal text-2xl mb-2"></i>
+                                        <h4 class="font-bold text-sm">First Note</h4>
+                                        <p class="text-xs opacity-90">Created your first study note</p>
+                                    </div>
+                                    <div class="bg-gray-200 dark:bg-gray-700 p-4 rounded-xl text-center opacity-50">
+                                        <i class="fas fa-fire text-2xl mb-2 text-gray-400"></i>
+                                        <h4 class="font-bold text-sm text-gray-500">Week Streak</h4>
+                                        <p class="text-xs text-gray-400">Study for 7 days straight</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Performance Chart -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold mb-4">Performance Trends</h3>
+                                <div class="h-64">
+                                    <canvas id="performanceChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Subject Progress -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold mb-4">Subject Progress</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Mathematics</span>
+                                            <span>75%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full" style="width: 75%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Science</span>
+                                            <span>60%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full" style="width: 60%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>English</span>
+                                            <span>90%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-purple-400 to-purple-600 h-2 rounded-full" style="width: 90%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Social Studies</span>
+                                            <span>45%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-orange-400 to-orange-600 h-2 rounded-full" style="width: 45%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Notes Tab -->
+                <div id="notesTab" class="tab-panel hidden">
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2">
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3 class="text-xl font-bold">My Study Notes</h3>
+                                    <div class="flex space-x-3">
+                                        <select id="notesFilter" class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:bg-gray-700">
+                                            <option value="all">All Subjects</option>
+                                            <option value="mathematics">Mathematics</option>
+                                            <option value="science">Science</option>
+                                            <option value="english">English</option>
+                                            <option value="social-studies">Social Studies</option>
+                                            <option value="history">History</option>
+                                            <option value="geography">Geography</option>
+                                        </select>
+                                        <button onclick="showAddNoteModal()" class="bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white px-4 py-2 rounded-lg font-medium transition-all">
+                                            <i class="fas fa-plus mr-2"></i>Add Note
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="notesList" class="space-y-4">
+                                    <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+                                        <i class="fas fa-sticky-note text-6xl mb-4 opacity-50"></i>
+                                        <h4 class="text-lg font-medium mb-2">No notes yet</h4>
+                                        <p>Create your first study note to get started!</p>
+                                        <button onclick="showAddNoteModal()" class="mt-4 bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg">
+                                            Create Note
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <!-- Note Statistics -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Note Statistics</h4>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">Total Notes</span>
+                                        <span class="font-bold" id="totalNotesCount">0</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">This Week</span>
+                                        <span class="font-bold text-green-500">+0</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">Favorite Subject</span>
+                                        <span class="font-bold text-primary">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Study Tips -->
+                            <div class="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-2xl p-6">
+                                <h4 class="font-bold text-lg mb-4">💡 Study Tips</h4>
+                                <div class="space-y-3 text-sm">
+                                    <div class="flex items-start space-x-3">
+                                        <div class="bg-blue-500 w-2 h-2 rounded-full mt-2 flex-shrink-0"></div>
+                                        <p>Use the Cornell Note-Taking method for better retention</p>
+                                    </div>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="bg-green-500 w-2 h-2 rounded-full mt-2 flex-shrink-0"></div>
+                                        <p>Review your notes within 24 hours of creating them</p>
+                                    </div>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="bg-purple-500 w-2 h-2 rounded-full mt-2 flex-shrink-0"></div>
+                                        <p>Use colors and diagrams to make notes more engaging</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Tab -->
+                <div id="quizTab" class="tab-panel hidden">
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2">
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <div id="quizSelection">
+                                    <h3 class="text-xl font-bold mb-6">Choose Your Quiz</h3>
+                                    <div class="grid md:grid-cols-2 gap-4 mb-6">
+                                        <div>
+                                            <label class="block text-sm font-medium mb-2">Subject</label>
+                                            <select id="quizSubject" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                                <option value="mathematics">Mathematics</option>
+                                                <option value="science">Science</option>
+                                                <option value="english">English</option>
+                                                <option value="social-studies">Social Studies</option>
+                                                <option value="history">History</option>
+                                                <option value="geography">Geography</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium mb-2">Difficulty</label>
+                                            <select id="quizDifficulty" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                                <option value="easy">Easy (5 questions)</option>
+                                                <option value="medium">Medium (8 questions)</option>
+                                                <option value="hard">Hard (10 questions)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button onclick="generateQuiz()" class="bg-gradient-to-r from-secondary to-secondary-dark hover:from-secondary-dark hover:to-secondary text-white px-8 py-3 rounded-xl font-medium transition-all transform hover:scale-105">
+                                        <i class="fas fa-brain mr-2"></i>Generate Quiz
+                                    </button>
+                                </div>
+
+                                <div id="quizContainer" class="hidden">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h3 class="text-xl font-bold">Quiz in Progress</h3>
+                                        <div class="flex items-center space-x-4">
+                                            <div class="flex items-center text-sm">
+                                                <i class="fas fa-clock text-orange-500 mr-2"></i>
+                                                <span id="quizTimer" class="font-mono">15:00</span>
+                                            </div>
+                                            <div class="text-sm">
+                                                Question <span id="currentQuestion">1</span> of <span id="totalQuestions">5</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="quizProgress" class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-6">
+                                        <div class="bg-gradient-to-r from-secondary to-secondary-dark h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                    </div>
+
+                                    <div id="quizQuestion" class="mb-6">
+                                        <h4 class="text-lg font-medium mb-4">Loading question...</h4>
+                                        <div id="quizOptions" class="space-y-3">
+                                            <!-- Quiz options will be populated here -->
+                                        </div>
+                                    </div>
+
+                                    <div class="flex justify-between">
+                                        <button id="prevQuizBtn" onclick="previousQuestion()" class="px-6 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50" disabled>
+                                            <i class="fas fa-arrow-left mr-2"></i>Previous
+                                        </button>
+                                        <button id="nextQuizBtn" onclick="nextQuestion()" class="px-6 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg disabled:opacity-50">
+                                            Next<i class="fas fa-arrow-right ml-2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="quizResults" class="hidden text-center">
+                                    <div class="mb-6">
+                                        <i class="fas fa-trophy text-6xl text-yellow-500 mb-4"></i>
+                                        <h3 class="text-2xl font-bold mb-2">Quiz Completed!</h3>
+                                        <p class="text-gray-600 dark:text-gray-400">Great job on completing the quiz</p>
+                                    </div>
+                                    
+                                    <div class="bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-xl p-6 mb-6">
+                                        <div class="grid grid-cols-3 gap-4 text-center">
+                                            <div>
+                                                <p class="text-3xl font-bold text-green-500" id="quizScore">0%</p>
+                                                <p class="text-sm text-gray-600 dark:text-gray-400">Score</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-3xl font-bold text-blue-500" id="correctAnswers">0</p>
+                                                <p class="text-sm text-gray-600 dark:text-gray-400">Correct</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-3xl font-bold text-purple-500" id="timeTaken">0:00</p>
+                                                <p class="text-sm text-gray-600 dark:text-gray-400">Time</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button onclick="restartQuiz()" class="bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-xl font-medium mr-4">
+                                        <i class="fas fa-redo mr-2"></i>Retake Quiz
+                                    </button>
+                                    <button onclick="showQuizSelection()" class="border border-primary text-primary hover:bg-primary hover:text-white px-8 py-3 rounded-xl font-medium">
+                                        <i class="fas fa-list mr-2"></i>Choose New Quiz
+                                    </button>
+                                </div>
+
+                                <div id="quizLoading" class="text-center py-12 hidden">
+                                    <i class="fas fa-spinner loading-spinner text-primary text-4xl mb-4"></i>
+                                    <h4 class="text-lg font-medium mb-2">Generating Your Quiz</h4>
+                                    <p class="text-gray-600 dark:text-gray-400">Our AI is creating personalized questions for you...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Quiz History -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Recent Quizzes</h4>
+                                <div id="quizHistory" class="space-y-3">
+                                    <div class="text-center text-gray-500 dark:text-gray-400 py-4">
+                                        <i class="fas fa-brain text-3xl mb-2"></i>
+                                        <p class="text-sm">No quizzes taken yet</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quiz Stats -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Quiz Statistics</h4>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">Total Quizzes</span>
+                                        <span class="font-bold" id="totalQuizzes">0</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">Average Score</span>
+                                        <span class="font-bold text-green-500" id="averageScore">0%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">Best Subject</span>
+                                        <span class="font-bold text-primary" id="bestSubject">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Tutor Tab -->
+                <div id="tutorTab" class="tab-panel hidden">
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2">
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <div class="flex items-center mb-6">
+                                    <div class="bg-gradient-to-r from-blue-400 to-purple-500 p-3 rounded-full mr-4">
+                                        <i class="fas fa-robot text-white text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold">AI Tutor Assistant</h3>
+                                        <p class="text-gray-600 dark:text-gray-400">Get personalized help with your studies</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Chat Interface -->
+                                <div id="tutorChat" class="border border-gray-200 dark:border-gray-600 rounded-xl p-4 h-96 overflow-y-auto mb-4 bg-gray-50 dark:bg-gray-700">
+                                    <div class="flex items-start space-x-3 mb-4">
+                                        <div class="bg-gradient-to-r from-blue-400 to-purple-500 p-2 rounded-full">
+                                            <i class="fas fa-robot text-white text-sm"></i>
+                                        </div>
+                                        <div class="bg-white dark:bg-gray-800 p-3 rounded-lg max-w-xs">
+                                            <p class="text-sm">Hello! I'm your AI tutor. I'm here to help you with any subject. What would you like to learn about today?</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium mb-2">Subject</label>
+                                            <select id="tutorSubject" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                                <option value="mathematics">Mathematics</option>
+                                                <option value="science">Science</option>
+                                                <option value="english">English</option>
+                                                <option value="social-studies">Social Studies</option>
+                                                <option value="history">History</option>
+                                                <option value="geography">Geography</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium mb-2">Question Type</label>
+                                            <select id="questionType" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                                <option value="general">General Question</option>
+                                                <option value="homework">Homework Help</option>
+                                                <option value="concept">Concept Explanation</option>
+                                                <option value="practice">Practice Problems</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Your Question</label>
+                                        <div class="relative">
+                                            <textarea id="tutorQuestion" placeholder="Type your question here... Be specific for better help!" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base pr-12" rows="3"></textarea>
+                                            <button onclick="attachImage()" class="absolute bottom-3 right-3 text-gray-400 hover:text-primary">
+                                                <i class="fas fa-image"></i>
+                                            </button>
+                                        </div>
+                                        <input type="file" id="imageAttachment" accept="image/*" class="hidden">
+                                    </div>
+                                    
+                                    <button onclick="askTutor()" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-all">
+                                        <i class="fas fa-paper-plane mr-2"></i>Ask Tutor
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Quick Help Topics -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Quick Help Topics</h4>
+                                <div class="space-y-2">
+                                    <button onclick="quickAsk('Explain photosynthesis')" class="w-full text-left p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm border border-gray-200 dark:border-gray-600">
+                                        <i class="fas fa-leaf text-green-500 mr-2"></i>
+                                        Photosynthesis
+                                    </button>
+                                    <button onclick="quickAsk('How to solve quadratic equations')" class="w-full text-left p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm border border-gray-200 dark:border-gray-600">
+                                        <i class="fas fa-calculator text-blue-500 mr-2"></i>
+                                        Quadratic Equations
+                                    </button>
+                                    <button onclick="quickAsk('Explain Ghana Independence')" class="w-full text-left p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm border border-gray-200 dark:border-gray-600">
+                                        <i class="fas fa-flag text-red-500 mr-2"></i>
+                                        Ghana Independence
+                                    </button>
+                                    <button onclick="quickAsk('Grammar rules in English')" class="w-full text-left p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm border border-gray-200 dark:border-gray-600">
+                                        <i class="fas fa-spell-check text-purple-500 mr-2"></i>
+                                        English Grammar
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tutor Stats -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Session Stats</h4>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">Questions Asked</span>
+                                        <span class="font-bold" id="questionsAsked">0</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">Time Spent</span>
+                                        <span class="font-bold text-primary" id="timeSpent">0 min</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm">Favorite Subject</span>
+                                        <span class="font-bold text-secondary" id="favoriteSubject">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Language Learning Tab -->
+                <div id="languageTab" class="tab-panel hidden">
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2">
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold mb-6">Learn Local Languages</h3>
+                                
+                                <div id="languageSelection">
+                                    <p class="text-gray-600 dark:text-gray-400 mb-6">Choose a Ghanaian language to learn and practice with AI assistance</p>
+                                    
+                                    <div class="grid md:grid-cols-3 gap-4 mb-6">
+                                        <button onclick="selectLanguage('twi')" class="language-btn group bg-gradient-to-br from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-white p-6 rounded-xl text-center transition-all transform hover:scale-105">
+                                            <i class="fas fa-comments text-3xl mb-3 group-hover:animate-bounce"></i>
+                                            <h4 class="font-bold text-lg">Twi (Akan)</h4>
+                                            <p class="text-sm opacity-90 mt-1">Most widely spoken</p>
+                                            <div class="mt-3 bg-white bg-opacity-20 rounded-lg p-2">
+                                                <p class="text-xs">40% of Ghanaians speak Twi</p>
+                                            </div>
+                                        </button>
+                                        <button onclick="selectLanguage('ga')" class="language-btn group bg-gradient-to-br from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-white p-6 rounded-xl text-center transition-all transform hover:scale-105">
+                                            <i class="fas fa-volume-up text-3xl mb-3 group-hover:animate-bounce"></i>
+                                            <h4 class="font-bold text-lg">Ga</h4>
+                                            <p class="text-sm opacity-90 mt-1">Greater Accra region</p>
+                                            <div class="mt-3 bg-white bg-opacity-20 rounded-lg p-2">
+                                                <p class="text-xs">8% of Ghanaians speak Ga</p>
+                                            </div>
+                                        </button>
+                                        <button onclick="selectLanguage('ewe')" class="language-btn group bg-gradient-to-br from-purple-400 to-purple-600 hover:from-purple-500 hover:to-purple-700 text-white p-6 rounded-xl text-center transition-all transform hover:scale-105">
+                                            <i class="fas fa-microphone text-3xl mb-3 group-hover:animate-bounce"></i>
+                                            <h4 class="font-bold text-lg">Ewe</h4>
+                                            <p class="text-sm opacity-90 mt-1">Volta region</p>
+                                            <div class="mt-3 bg-white bg-opacity-20 rounded-lg p-2">
+                                                <p class="text-xs">11% of Ghanaians speak Ewe</p>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div id="languageLearning" class="hidden">
+                                    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl p-6 mb-6">
+                                        <h4 class="font-bold text-lg mb-2">Learning <span id="selectedLanguageName"></span></h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Type an English phrase to translate, learn pronunciation, and understand cultural context</p>
+                                    </div>
+                                    
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-medium mb-2">English Phrase</label>
+                                            <input type="text" id="englishPhrase" placeholder="Enter English phrase (e.g., 'How are you?', 'Good morning', etc.)" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                        </div>
+                                        
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <button onclick="translatePhrase()" class="bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white px-6 py-3 rounded-lg font-medium transition-all">
+                                                <i class="fas fa-language mr-2"></i>Translate & Learn
+                                            </button>
+                                            <button onclick="practiceListening()" class="border border-primary text-primary hover:bg-primary hover:text-white px-6 py-3 rounded-lg font-medium transition-all">
+                                                <i class="fas fa-headphones mr-2"></i>Practice Listening
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="translationResult" class="hidden mt-6 border border-gray-300 dark:border-gray-600 rounded-xl p-6 bg-gray-50 dark:bg-gray-700">
+                                        <div id="translationContent" class="markdown-content"></div>
+                                        <div class="mt-4 pt-4 border-t border-gray-300 dark:border-gray-600">
+                                            <button onclick="speakTranslation()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg mr-3">
+                                                <i class="fas fa-volume-up mr-2"></i>Hear Pronunciation
+                                            </button>
+                                            <button onclick="saveToVocabulary()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+                                                <i class="fas fa-bookmark mr-2"></i>Save to Vocabulary
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="translationLoading" class="text-center py-8 hidden">
+                                        <i class="fas fa-spinner loading-spinner text-primary text-3xl mb-4"></i>
+                                        <h4 class="text-lg font-medium mb-2">Translating...</h4>
+                                        <p class="text-gray-600 dark:text-gray-400">Getting translation and cultural context</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Language Progress -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Learning Progress</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Twi (Akan)</span>
+                                            <span>25%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full" style="width: 25%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Ga</span>
+                                            <span>0%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Ewe</span>
+                                            <span>0%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-purple-400 to-purple-600 h-2 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Vocabulary Bank -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Vocabulary Bank</h4>
+                                <div id="vocabularyList" class="space-y-2">
+                                    <div class="text-center text-gray-500 dark:text-gray-400 py-4">
+                                        <i class="fas fa-bookmark text-2xl mb-2"></i>
+                                        <p class="text-sm">No saved vocabulary yet</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cultural Tips -->
+                            <div class="bg-gradient-to-br from-orange-50 to-yellow-50 dark:from-orange-900/20 dark:to-yellow-900/20 rounded-2xl p-6">
+                                <h4 class="font-bold text-lg mb-4">🎭 Cultural Tips</h4>
+                                <div class="space-y-3 text-sm">
+                                    <div class="flex items-start space-x-3">
+                                        <div class="bg-orange-500 w-2 h-2 rounded-full mt-2 flex-shrink-0"></div>
+                                        <p>Greetings are very important in Ghanaian culture</p>
+                                    </div>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="bg-yellow-500 w-2 h-2 rounded-full mt-2 flex-shrink-0"></div>
+                                        <p>Use respectful language when speaking to elders</p>
+                                    </div>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="bg-red-500 w-2 h-2 rounded-full mt-2 flex-shrink-0"></div>
+                                        <p>Many phrases have cultural significance beyond literal meaning</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule Tab -->
+                <div id="scheduleTab" class="tab-panel hidden">
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2">
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3 class="text-xl font-bold">Study Schedule</h3>
+                                    <button onclick="showAddScheduleModal()" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">
+                                        <i class="fas fa-plus mr-2"></i>Add Session
+                                    </button>
+                                </div>
+                                
+                                <!-- Calendar View -->
+                                <div id="calendar" class="mb-6">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <h4 class="font-bold text-lg" id="currentMonth">December 2024</h4>
+                                        <div class="flex space-x-2">
+                                            <button onclick="previousMonth()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                                                <i class="fas fa-chevron-left"></i>
+                                            </button>
+                                            <button onclick="nextMonth()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                                                <i class="fas fa-chevron-right"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-7 gap-1 text-center">
+                                        <div class="font-medium text-sm text-gray-600 dark:text-gray-400 p-2">Sun</div>
+                                        <div class="font-medium text-sm text-gray-600 dark:text-gray-400 p-2">Mon</div>
+                                        <div class="font-medium text-sm text-gray-600 dark:text-gray-400 p-2">Tue</div>
+                                        <div class="font-medium text-sm text-gray-600 dark:text-gray-400 p-2">Wed</div>
+                                        <div class="font-medium text-sm text-gray-600 dark:text-gray-400 p-2">Thu</div>
+                                        <div class="font-medium text-sm text-gray-600 dark:text-gray-400 p-2">Fri</div>
+                                        <div class="font-medium text-sm text-gray-600 dark:text-gray-400 p-2">Sat</div>
+                                        
+                                        <!-- Calendar days will be generated here -->
+                                        <div id="calendarDays" class="col-span-7 grid grid-cols-7 gap-1">
+                                            <!-- Days will be populated by JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Today's Schedule -->
+                                <div>
+                                    <h4 class="font-bold text-lg mb-4">Today's Schedule</h4>
+                                    <div id="todaySchedule" class="space-y-3">
+                                        <div class="text-center text-gray-500 dark:text-gray-400 py-6">
+                                            <i class="fas fa-calendar-plus text-3xl mb-2"></i>
+                                            <p>No study sessions scheduled for today</p>
+                                            <button onclick="showAddScheduleModal()" class="mt-2 text-primary hover:text-primary-dark font-medium">
+                                                Add your first session
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Study Streak -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Study Streak</h4>
+                                <div class="text-center">
+                                    <div class="study-streak w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <span class="text-2xl font-bold text-white" id="streakDays">0</span>
+                                    </div>
+                                    <p class="font-medium">Days</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Keep it up! 🔥</p>
+                                </div>
+                            </div>
+
+                            <!-- Study Goals -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Weekly Goals</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Study Hours</span>
+                                            <span>12/20 hours</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full" style="width: 60%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Quizzes</span>
+                                            <span>3/5 completed</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full" style="width: 60%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Notes</span>
+                                            <span>8/10 created</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-purple-400 to-purple-600 h-2 rounded-full" style="width: 80%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Schedule -->
+                            <div class="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-6">
+                                <h4 class="font-bold text-lg mb-4">⚡ Quick Schedule</h4>
+                                <div class="space-y-2">
+                                    <button onclick="quickSchedule('30min', 'Mathematics')" class="w-full text-left p-3 rounded-lg hover:bg-white hover:shadow-md transition-all text-sm">
+                                        📚 30 min Mathematics
+                                    </button>
+                                    <button onclick="quickSchedule('45min', 'Science')" class="w-full text-left p-3 rounded-lg hover:bg-white hover:shadow-md transition-all text-sm">
+                                        🔬 45 min Science
+                                    </button>
+                                    <button onclick="quickSchedule('20min', 'Language')" class="w-full text-left p-3 rounded-lg hover:bg-white hover:shadow-md transition-all text-sm">
+                                        🗣️ 20 min Language Practice
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Groups Tab -->
+                <div id="groupsTab" class="tab-panel hidden">
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2">
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3 class="text-xl font-bold">Study Groups</h3>
+                                    <button onclick="showCreateGroupModal()" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">
+                                        <i class="fas fa-plus mr-2"></i>Create Group
+                                    </button>
+                                </div>
+                                
+                                <!-- My Groups -->
+                                <div class="mb-8">
+                                    <h4 class="font-bold text-lg mb-4">My Groups</h4>
+                                    <div class="grid md:grid-cols-2 gap-4" id="myGroups">
+                                        <!-- Sample groups -->
+                                        <div class="border border-gray-200 dark:border-gray-600 rounded-xl p-4 hover:shadow-lg transition-all">
+                                            <div class="flex items-center justify-between mb-3">
+                                                <h5 class="font-bold">SHS Mathematics</h5>
+                                                <span class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 px-2 py-1 rounded-full text-xs">Active</span>
+                                            </div>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Advanced mathematics problems and solutions</p>
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center text-sm">
+                                                    <i class="fas fa-users text-blue-500 mr-2"></i>
+                                                    <span>24 members</span>
+                                                </div>
+                                                <button onclick="joinGroup('math')" class="text-primary hover:text-primary-dark font-medium">
+                                                    View Group
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="border border-gray-200 dark:border-gray-600 rounded-xl p-4 hover:shadow-lg transition-all">
+                                            <div class="flex items-center justify-between mb-3">
+                                                <h5 class="font-bold">Science Explorers</h5>
+                                                <span class="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300 px-2 py-1 rounded-full text-xs">Study Session</span>
+                                            </div>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Physics, Chemistry, and Biology discussions</p>
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center text-sm">
+                                                    <i class="fas fa-users text-blue-500 mr-2"></i>
+                                                    <span>18 members</span>
+                                                </div>
+                                                <button onclick="joinGroup('science')" class="text-primary hover:text-primary-dark font-medium">
+                                                    View Group
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Discover Groups -->
+                                <div>
+                                    <h4 class="font-bold text-lg mb-4">Discover New Groups</h4>
+                                    <div class="space-y-4" id="discoverGroups">
+                                        <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-xl hover:shadow-lg transition-all">
+                                            <div class="flex items-center space-x-4">
+                                                <div class="bg-gradient-to-r from-green-400 to-green-600 p-3 rounded-full">
+                                                    <i class="fas fa-language text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-bold">Twi Learning Circle</h5>
+                                                    <p class="text-sm text-gray-600 dark:text-gray-400">Practice Twi with native speakers</p>
+                                                    <div class="flex items-center space-x-4 mt-1 text-sm">
+                                                        <span class="flex items-center">
+                                                            <i class="fas fa-users text-blue-500 mr-1"></i>
+                                                            35 members
+                                                        </span>
+                                                        <span class="flex items-center">
+                                                            <i class="fas fa-star text-yellow-500 mr-1"></i>
+                                                            4.8 rating
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button onclick="joinNewGroup('twi')" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">
+                                                Join Group
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-xl hover:shadow-lg transition-all">
+                                            <div class="flex items-center space-x-4">
+                                                <div class="bg-gradient-to-r from-purple-400 to-purple-600 p-3 rounded-full">
+                                                    <i class="fas fa-history text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-bold">Ghana History Buffs</h5>
+                                                    <p class="text-sm text-gray-600 dark:text-gray-400">Explore Ghana's rich historical heritage</p>
+                                                    <div class="flex items-center space-x-4 mt-1 text-sm">
+                                                        <span class="flex items-center">
+                                                            <i class="fas fa-users text-blue-500 mr-1"></i>
+                                                            42 members
+                                                        </span>
+                                                        <span class="flex items-center">
+                                                            <i class="fas fa-star text-yellow-500 mr-1"></i>
+                                                            4.9 rating
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button onclick="joinNewGroup('history')" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">
+                                                Join Group
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Group Activity -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Recent Activity</h4>
+                                <div class="space-y-3">
+                                    <div class="flex items-start space-x-3">
+                                        <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%2310B981'/><circle cx='16' cy='12' r='4' fill='white'/><path d='M8 24c0-4.4 3.6-8 8-8s8 3.6 8 8' fill='white'/></svg>" class="w-8 h-8 rounded-full">
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium">Kwame shared a note</p>
+                                            <p class="text-xs text-gray-600 dark:text-gray-400">SHS Mathematics • 2 hours ago</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-3">
+                                        <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23F59E0B'/><circle cx='16' cy='12' r='4' fill='white'/><path d='M8 24c0-4.4 3.6-8 8-8s8 3.6 8 8' fill='white'/></svg>" class="w-8 h-8 rounded-full">
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium">Ama asked a question</p>
+                                            <p class="text-xs text-gray-600 dark:text-gray-400">Science Explorers • 4 hours ago</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-3">
+                                        <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%235D5CDE'/><circle cx='16' cy='12' r='4' fill='white'/><path d='M8 24c0-4.4 3.6-8 8-8s8 3.6 8 8' fill='white'/></svg>" class="w-8 h-8 rounded-full">
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium">Kojo started a study session</p>
+                                            <p class="text-xs text-gray-600 dark:text-gray-400">Twi Learning Circle • 6 hours ago</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Study Sessions -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">Upcoming Sessions</h4>
+                                <div class="space-y-3">
+                                    <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h5 class="font-medium">Math Problem Solving</h5>
+                                            <span class="text-xs text-green-600 bg-green-100 dark:bg-green-900 dark:text-green-300 px-2 py-1 rounded">Live</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Today, 7:00 PM</p>
+                                        <button class="text-primary hover:text-primary-dark text-sm font-medium">Join Session</button>
+                                    </div>
+                                    
+                                    <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h5 class="font-medium">Chemistry Review</h5>
+                                            <span class="text-xs text-blue-600 bg-blue-100 dark:bg-blue-900 dark:text-blue-300 px-2 py-1 rounded">Tomorrow</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Dec 22, 6:00 PM</p>
+                                        <button class="text-primary hover:text-primary-dark text-sm font-medium">Set Reminder</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Group Leaderboard -->
+                            <div class="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-2xl p-6">
+                                <h4 class="font-bold text-lg mb-4">🏆 Weekly Leaderboard</h4>
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between p-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg">
+                                        <div class="flex items-center space-x-3">
+                                            <span class="text-lg">🥇</span>
+                                            <span class="font-medium">Kwame</span>
+                                        </div>
+                                        <span class="font-bold text-yellow-600">2,450 pts</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                                        <div class="flex items-center space-x-3">
+                                            <span class="text-lg">🥈</span>
+                                            <span class="font-medium">Ama</span>
+                                        </div>
+                                        <span class="font-bold text-gray-600">2,200 pts</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
+                                        <div class="flex items-center space-x-3">
+                                            <span class="text-lg">🥉</span>
+                                            <span class="font-medium">You</span>
+                                        </div>
+                                        <span class="font-bold text-orange-600">1,850 pts</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resources Tab -->
+                <div id="resourcesTab" class="tab-panel hidden">
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Featured Resources -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold mb-6">Educational Resources</h3>
+                                
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <!-- Official Educational Sites -->
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-4">🏛️ Official Sources</h4>
+                                        <div class="space-y-3">
+                                            <a href="https://www.ges.gov.gh/" target="_blank" class="block p-4 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all group">
+                                                <div class="flex items-center space-x-3">
+                                                    <div class="bg-green-500 p-2 rounded-lg">
+                                                        <i class="fas fa-school text-white"></i>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <h5 class="font-medium group-hover:text-primary">Ghana Education Service</h5>
+                                                        <p class="text-sm text-gray-600 dark:text-gray-400">Official curricula and guidelines</p>
+                                                    </div>
+                                                    <i class="fas fa-external-link-alt text-gray-400 group-hover:text-primary"></i>
+                                                </div>
+                                            </a>
+                                            
+                                            <a href="https://www.waecgh.org/" target="_blank" class="block p-4 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all group">
+                                                <div class="flex items-center space-x-3">
+                                                    <div class="bg-blue-500 p-2 rounded-lg">
+                                                        <i class="fas fa-certificate text-white"></i>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <h5 class="font-medium group-hover:text-primary">WAEC Ghana</h5>
+                                                        <p class="text-sm text-gray-600 dark:text-gray-400">Examination resources and past papers</p>
+                                                    </div>
+                                                    <i class="fas fa-external-link-alt text-gray-400 group-hover:text-primary"></i>
+                                                </div>
+                                            </a>
+                                            
+                                            <a href="https://www.ghanaweb.com/GhanaHomePage/education/" target="_blank" class="block p-4 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all group">
+                                                <div class="flex items-center space-x-3">
+                                                    <div class="bg-purple-500 p-2 rounded-lg">
+                                                        <i class="fas fa-newspaper text-white"></i>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <h5 class="font-medium group-hover:text-primary">Ghana Education News</h5>
+                                                        <p class="text-sm text-gray-600 dark:text-gray-400">Latest educational developments</p>
+                                                    </div>
+                                                    <i class="fas fa-external-link-alt text-gray-400 group-hover:text-primary"></i>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- Subject Resources -->
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-4">📚 Subject Resources</h4>
+                                        <div class="space-y-3">
+                                            <button onclick="generateStudyMaterial('mathematics')" class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all group text-left">
+                                                <div class="flex items-center space-x-3">
+                                                    <div class="bg-blue-500 p-2 rounded-lg">
+                                                        <i class="fas fa-calculator text-white"></i>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <h5 class="font-medium group-hover:text-primary">Mathematics Materials</h5>
+                                                        <p class="text-sm text-gray-600 dark:text-gray-400">Generate practice problems & solutions</p>
+                                                    </div>
+                                                    <i class="fas fa-magic text-gray-400 group-hover:text-primary"></i>
+                                                </div>
+                                            </button>
+                                            
+                                            <button onclick="generateStudyMaterial('science')" class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all group text-left">
+                                                <div class="flex items-center space-x-3">
+                                                    <div class="bg-green-500 p-2 rounded-lg">
+                                                        <i class="fas fa-flask text-white"></i>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <h5 class="font-medium group-hover:text-primary">Science Materials</h5>
+                                                        <p class="text-sm text-gray-600 dark:text-gray-400">Experiments & concept explanations</p>
+                                                    </div>
+                                                    <i class="fas fa-magic text-gray-400 group-hover:text-primary"></i>
+                                                </div>
+                                            </button>
+                                            
+                                            <button onclick="generateStudyMaterial('history')" class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all group text-left">
+                                                <div class="flex items-center space-x-3">
+                                                    <div class="bg-yellow-500 p-2 rounded-lg">
+                                                        <i class="fas fa-landmark text-white"></i>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <h5 class="font-medium group-hover:text-primary">Ghana History</h5>
+                                                        <p class="text-sm text-gray-600 dark:text-gray-400">Historical facts & timelines</p>
+                                                    </div>
+                                                    <i class="fas fa-magic text-gray-400 group-hover:text-primary"></i>
+                                                </div>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Generated Materials -->
+                            <div id="generatedMaterials" class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 hidden">
+                                <h3 class="text-xl font-bold mb-4">Generated Study Materials</h3>
+                                <div id="materialsContent" class="markdown-content">
+                                    <!-- Generated content will appear here -->
+                                </div>
+                            </div>
+
+                            <div id="materialsLoading" class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 text-center hidden">
+                                <i class="fas fa-spinner loading-spinner text-primary text-4xl mb-4"></i>
+                                <h4 class="text-lg font-medium mb-2">Generating Study Materials</h4>
+                                <p class="text-gray-600 dark:text-gray-400">Our AI is creating personalized learning content for you...</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Study Tips -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">💡 Study Tips</h4>
+                                <div class="space-y-4">
+                                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                                        <h5 class="font-medium text-blue-800 dark:text-blue-300 mb-2">Active Recall</h5>
+                                        <p class="text-sm text-blue-700 dark:text-blue-400">Test yourself regularly instead of just re-reading notes</p>
+                                    </div>
+                                    <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
+                                        <h5 class="font-medium text-green-800 dark:text-green-300 mb-2">Spaced Repetition</h5>
+                                        <p class="text-sm text-green-700 dark:text-green-400">Review material at increasing intervals for better retention</p>
+                                    </div>
+                                    <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl">
+                                        <h5 class="font-medium text-yellow-800 dark:text-yellow-300 mb-2">Pomodoro Technique</h5>
+                                        <p class="text-sm text-yellow-700 dark:text-yellow-400">Study in 25-minute focused sessions with 5-minute breaks</p>
+                                    </div>
+                                    <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
+                                        <h5 class="font-medium text-purple-800 dark:text-purple-300 mb-2">Mind Mapping</h5>
+                                        <p class="text-sm text-purple-700 dark:text-purple-400">Create visual connections between concepts</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Tools -->
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                                <h4 class="font-bold text-lg mb-4">🛠️ Quick Tools</h4>
+                                <div class="space-y-3">
+                                    <button onclick="openPomodoroTimer()" class="w-full p-3 bg-gradient-to-r from-red-400 to-red-500 text-white rounded-lg hover:from-red-500 hover:to-red-600 transition-all">
+                                        <i class="fas fa-clock mr-2"></i>Pomodoro Timer
+                                    </button>
+                                    <button onclick="generateFlashcards()" class="w-full p-3 bg-gradient-to-r from-blue-400 to-blue-500 text-white rounded-lg hover:from-blue-500 hover:to-blue-600 transition-all">
+                                        <i class="fas fa-layer-group mr-2"></i>Create Flashcards
+                                    </button>
+                                    <button onclick="findStudyMusic()" class="w-full p-3 bg-gradient-to-r from-green-400 to-green-500 text-white rounded-lg hover:from-green-500 hover:to-green-600 transition-all">
+                                        <i class="fas fa-music mr-2"></i>Study Music
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Educational Videos -->
+                            <div class="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-2xl p-6">
+                                <h4 class="font-bold text-lg mb-4">🎥 Educational Videos</h4>
+                                <div class="space-y-3">
+                                    <div class="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm">
+                                        <h5 class="font-medium text-sm mb-1">Khan Academy</h5>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400">Free math and science videos</p>
+                                        <a href="https://www.khanacademy.org/" target="_blank" class="text-primary text-xs hover:underline">Visit Site</a>
+                                    </div>
+                                    <div class="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm">
+                                        <h5 class="font-medium text-sm mb-1">Crash Course</h5>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400">Engaging educational content</p>
+                                        <a href="https://www.youtube.com/user/crashcourse" target="_blank" class="text-primary text-xs hover:underline">Visit Channel</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guest Landing Page -->
+        <div id="landingPage" class="max-w-6xl mx-auto px-4">
+            <!-- Hero Section -->
+            <div class="text-center mb-16">
+                <div class="mb-8 relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary to-purple-600 rounded-full blur-3xl opacity-20 w-32 h-32 mx-auto"></div>
+                    <i class="fas fa-graduation-cap text-8xl text-primary relative z-10 animate-float"></i>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent">
+                    Ghana EduHub
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-400 mb-8 max-w-3xl mx-auto">
+                    Revolutionizing education through AI-powered learning, local language support, and collaborative study experiences
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <button onclick="showAuthModal()" class="bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white px-8 py-4 rounded-xl text-lg font-medium transition-all transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-rocket mr-2"></i>Start Learning
+                    </button>
+                    <button onclick="scrollToFeatures()" class="border border-primary text-primary hover:bg-primary hover:text-white px-8 py-4 rounded-xl text-lg font-medium transition-all">
+                        <i class="fas fa-play mr-2"></i>Explore Features
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Features Grid -->
+            <div id="features" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl card-hover">
+                    <div class="bg-gradient-to-r from-blue-400 to-purple-500 p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6">
+                        <i class="fas fa-robot text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">AI-Powered Tutoring</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Get personalized help from our advanced AI tutor, available 24/7 for all subjects</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                        <li>✓ Instant answers to questions</li>
+                        <li>✓ Step-by-step explanations</li>
+                        <li>✓ Adaptive learning paths</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl card-hover">
+                    <div class="bg-gradient-to-r from-green-400 to-emerald-500 p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6">
+                        <i class="fas fa-language text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Local Language Learning</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Master Twi, Ga, Ewe, and other Ghanaian languages with AI-powered translation and pronunciation</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                        <li>✓ Native pronunciation guides</li>
+                        <li>✓ Cultural context lessons</li>
+                        <li>✓ Interactive practice sessions</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl card-hover">
+                    <div class="bg-gradient-to-r from-purple-400 to-pink-500 p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6">
+                        <i class="fas fa-brain text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Interactive Quizzes</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Test your knowledge with AI-generated quizzes tailored to Ghana's curriculum</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                        <li>✓ Curriculum-aligned questions</li>
+                        <li>✓ Instant feedback & explanations</li>
+                        <li>✓ Progress tracking</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl card-hover">
+                    <div class="bg-gradient-to-r from-yellow-400 to-orange-500 p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6">
+                        <i class="fas fa-users text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Study Groups</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Connect with peers, share resources, and learn together in virtual study groups</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                        <li>✓ Peer-to-peer learning</li>
+                        <li>✓ Collaborative note sharing</li>
+                        <li>✓ Group study sessions</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl card-hover">
+                    <div class="bg-gradient-to-r from-red-400 to-pink-500 p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6">
+                        <i class="fas fa-chart-line text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Progress Analytics</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Track your learning journey with detailed analytics and performance insights</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                        <li>✓ Performance dashboards</li>
+                        <li>✓ Learning streaks</li>
+                        <li>✓ Achievement badges</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl card-hover">
+                    <div class="bg-gradient-to-r from-indigo-400 to-blue-500 p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6">
+                        <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Mobile-First Design</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Learn anywhere, anytime with our responsive design optimized for all devices</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                        <li>✓ Offline study capabilities</li>
+                        <li>✓ Cross-device synchronization</li>
+                        <li>✓ Touch-optimized interface</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div class="bg-gradient-to-r from-primary to-purple-600 rounded-3xl p-12 text-white text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8">Transforming Education in Ghana</h2>
+                <div class="grid md:grid-cols-4 gap-8">
+                    <div>
+                        <div class="text-4xl font-bold mb-2">10,000+</div>
+                        <div class="text-lg opacity-90">Students Learning</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold mb-2">50+</div>
+                        <div class="text-lg opacity-90">Schools Connected</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold mb-2">95%</div>
+                        <div class="text-lg opacity-90">Satisfaction Rate</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold mb-2">24/7</div>
+                        <div class="text-lg opacity-90">AI Support</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="text-center">
+                <h2 class="text-3xl md:text-4xl font-bold mb-6">Ready to Start Your Learning Journey?</h2>
+                <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">Join thousands of students already transforming their education with Ghana EduHub</p>
+                <button onclick="showAuthModal()" class="bg-gradient-to-r from-secondary to-secondary-dark hover:from-secondary-dark hover:to-secondary text-white px-12 py-4 rounded-xl text-xl font-medium transition-all transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-graduation-cap mr-3"></i>Join Ghana EduHub Today
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Add Note Modal -->
+    <div id="addNoteModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl max-w-lg w-full mx-4 transform transition-all">
+            <h3 class="text-2xl font-bold mb-6">Add Study Note</h3>
+            <form id="noteForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Title</label>
+                    <input type="text" id="noteTitle" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base" required placeholder="Enter note title">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Subject</label>
+                        <select id="noteSubject" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base" required>
+                            <option value="">Select Subject</option>
+                            <option value="mathematics">Mathematics</option>
+                            <option value="science">Science</option>
+                            <option value="english">English</option>
+                            <option value="social-studies">Social Studies</option>
+                            <option value="history">History</option>
+                            <option value="geography">Geography</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Priority</label>
+                        <select id="notePriority" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                            <option value="normal">Normal</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Content</label>
+                    <textarea id="noteContent" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base" rows="6" required placeholder="Write your notes here..."></textarea>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeAddNoteModal()" class="flex-1 px-6 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl font-medium transition-all">Cancel</button>
+                    <button type="submit" class="flex-1 px-6 py-3 bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white rounded-xl font-medium transition-all">Save Note</button>
+                </div>
+            </form>
+            <button onclick="closeAddNoteModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-20 right-4 z-50 space-y-3"></div>
+
+    <!-- Floating Action Button for Mobile -->
+    <div class="fixed bottom-6 right-6 md:hidden">
+        <button onclick="showQuickActionsModal()" class="bg-gradient-to-r from-primary to-primary-dark text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-all">
+            <i class="fas fa-plus text-xl"></i>
+        </button>
+    </div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Global state
+        let currentUser = null;
+        let isLoginMode = true;
+        let studyNotes = [];
+        let quizHistory = [];
+        let vocabularyBank = [];
+        let selectedLanguage = null;
+        let currentQuiz = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let quizTimer = null;
+        let studyStreak = 0;
+        let userPoints = 0;
+        let userLevel = 1;
+        let achievements = [];
+        let sessionStartTime = Date.now();
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            updateUI();
+            setupEventListeners();
+            registerPoeHandlers();
+            initializePerformanceChart();
+            generateCalendar();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('authForm').addEventListener('submit', handleAuth);
+            document.getElementById('noteForm').addEventListener('submit', handleAddNote);
+            document.getElementById('notesFilter').addEventListener('change', filterNotes);
+        }
+
+        function registerPoeHandlers() {
+            if (window.Poe && window.Poe.registerHandler) {
+                // AI Tutor response handler
+                window.Poe.registerHandler('tutor-handler', (result, context) => {
+                    const tutorChat = document.getElementById('tutorChat');
+                    
+                    if (result.responses && result.responses.length > 0) {
+                        const response = result.responses[0];
+                        
+                        if (response.status === 'error') {
+                            addChatMessage('tutor', `Sorry, I encountered an error: ${response.statusText || 'Unknown error'}`, true);
+                        } else if (response.status === 'incomplete') {
+                            updateChatMessage('tutor', response.content);
+                        } else if (response.status === 'complete') {
+                            updateChatMessage('tutor', response.content);
+                            incrementUserStats('questionsAsked');
+                        }
+                    }
+                });
+
+                // Language translation handler
+                window.Poe.registerHandler('translate-handler', (result, context) => {
+                    const translationLoading = document.getElementById('translationLoading');
+                    const translationResult = document.getElementById('translationResult');
+                    const translationContent = document.getElementById('translationContent');
+                    
+                    if (result.responses && result.responses.length > 0) {
+                        const response = result.responses[0];
+                        
+                        if (response.status === 'error') {
+                            translationLoading.classList.add('hidden');
+                            translationResult.classList.remove('hidden');
+                            translationContent.innerHTML = `<p class="text-red-500">Error: ${response.statusText || 'Failed to translate'}</p>`;
+                        } else if (response.status === 'incomplete') {
+                            translationLoading.classList.add('hidden');
+                            translationResult.classList.remove('hidden');
+                            translationContent.innerHTML = marked.parse(response.content);
+                        } else if (response.status === 'complete') {
+                            translationLoading.classList.add('hidden');
+                            translationResult.classList.remove('hidden');
+                            translationContent.innerHTML = marked.parse(response.content);
+                        }
+                    }
+                });
+
+                // Quiz generation handler
+                window.Poe.registerHandler('quiz-handler', (result, context) => {
+                    const quizLoading = document.getElementById('quizLoading');
+                    
+                    if (result.responses && result.responses.length > 0) {
+                        const response = result.responses[0];
+                        
+                        if (response.status === 'error') {
+                            quizLoading.classList.add('hidden');
+                            showNotification('Failed to generate quiz. Please try again.', 'error');
+                            showQuizSelection();
+                        } else if (response.status === 'complete') {
+                            try {
+                                // Parse the quiz JSON from the response
+                                const quizData = parseQuizFromResponse(response.content);
+                                startQuiz(quizData);
+                            } catch (error) {
+                                quizLoading.classList.add('hidden');
+                                showNotification('Failed to parse quiz data. Please try again.', 'error');
+                                showQuizSelection();
+                            }
+                        }
+                    }
+                });
+
+                // Study materials handler
+                window.Poe.registerHandler('materials-handler', (result, context) => {
+                    const materialsLoading = document.getElementById('materialsLoading');
+                    const generatedMaterials = document.getElementById('generatedMaterials');
+                    const materialsContent = document.getElementById('materialsContent');
+                    
+                    if (result.responses && result.responses.length > 0) {
+                        const response = result.responses[0];
+                        
+                        if (response.status === 'error') {
+                            materialsLoading.classList.add('hidden');
+                            showNotification('Failed to generate materials. Please try again.', 'error');
+                        } else if (response.status === 'incomplete') {
+                            materialsLoading.classList.add('hidden');
+                            generatedMaterials.classList.remove('hidden');
+                            materialsContent.innerHTML = marked.parse(response.content);
+                        } else if (response.status === 'complete') {
+                            materialsLoading.classList.add('hidden');
+                            generatedMaterials.classList.remove('hidden');
+                            materialsContent.innerHTML = marked.parse(response.content);
+                        }
+                    }
+                });
+            }
+        }
+
+        // Authentication functions
+        function showAuthModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+            document.getElementById('authModal').classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('authModal').classList.remove('flex');
+        }
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('passwordToggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            const authTitle = document.getElementById('authTitle');
+            const authSubmit = document.getElementById('authSubmit');
+            const authToggleText = document.getElementById('authToggleText');
+            const toggleAuthMode = document.getElementById('toggleAuthMode');
+            const registerFields = document.getElementById('registerFields');
+
+            if (isLoginMode) {
+                authTitle.textContent = 'Welcome Back!';
+                authSubmit.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Login';
+                authToggleText.textContent = "Don't have an account?";
+                toggleAuthMode.textContent = 'Sign up';
+                registerFields.classList.add('hidden');
+            } else {
+                authTitle.textContent = 'Join Ghana EduHub';
+                authSubmit.innerHTML = '<i class="fas fa-user-plus mr-2"></i>Create Account';
+                authToggleText.textContent = 'Already have an account?';
+                toggleAuthMode.textContent = 'Login';
+                registerFields.classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('toggleAuthMode').addEventListener('click', toggleAuthMode);
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (isLoginMode) {
+                // Simple login (in real app, this would validate against a backend)
+                if (username && password) {
+                    currentUser = {
+                        username: username,
+                        fullName: username,
+                        gradeLevel: 'shs',
+                        email: `${username}@example.com`,
+                        region: 'greater-accra',
+                        preferredLanguage: 'english'
+                    };
+                    initializeUserData();
+                    saveUserData();
+                    closeAuthModal();
+                    updateUI();
+                    showNotification('Welcome back! 🎓', 'success');
+                    addAchievement('welcome_back', 'Welcome Back!', 'Logged into your account');
+                }
+            } else {
+                // Registration
+                const fullName = document.getElementById('fullName').value;
+                const email = document.getElementById('email').value;
+                const gradeLevel = document.getElementById('gradeLevel').value;
+                const region = document.getElementById('region').value;
+                const preferredLanguage = document.getElementById('preferredLanguage').value;
+
+                if (username && password && fullName && email && gradeLevel && region) {
+                    currentUser = {
+                        username: username,
+                        fullName: fullName,
+                        email: email,
+                        gradeLevel: gradeLevel,
+                        region: region,
+                        preferredLanguage: preferredLanguage
+                    };
+                    initializeUserData();
+                    saveUserData();
+                    closeAuthModal();
+                    updateUI();
+                    showNotification('Account created successfully! Welcome to Ghana EduHub! 🚀', 'success');
+                    addAchievement('first_steps', 'First Steps', 'Created your Ghana EduHub account');
+                }
+            }
+        }
+
+        function initializeUserData() {
+            studyStreak = 1;
+            userPoints = 100;
+            userLevel = 1;
+            achievements = [];
+            studyNotes = [];
+            quizHistory = [];
+            vocabularyBank = [];
+        }
+
+        function logout() {
+            currentUser = null;
+            studyNotes = [];
+            quizHistory = [];
+            vocabularyBank = [];
+            studyStreak = 0;
+            userPoints = 0;
+            userLevel = 1;
+            achievements = [];
+            clearUserData();
+            updateUI();
+            showNotification('Thanks for learning with us! See you soon! 👋', 'info');
+        }
+
+        // UI Update functions
+        function updateUI() {
+            const dashboard = document.getElementById('dashboard');
+            const landingPage = document.getElementById('landingPage');
+            const authToggle = document.getElementById('authToggle');
+            const userDisplay = document.getElementById('userDisplay');
+            const userAvatar = document.getElementById('userAvatar');
+            const notificationBell = document.getElementById('notificationBell');
+
+            if (currentUser) {
+                dashboard.classList.remove('hidden');
+                landingPage.classList.add('hidden');
+                userDisplay.textContent = currentUser.fullName;
+                userDisplay.classList.remove('hidden');
+                userAvatar.classList.remove('hidden');
+                notificationBell.classList.remove('hidden');
+                authToggle.innerHTML = '<i class="fas fa-sign-out-alt mr-1"></i>Logout';
+                authToggle.onclick = logout;
+                
+                updateDashboardStats();
+                updateNotesCount();
+                loadNotes();
+                updateWelcomeMessage();
+            } else {
+                dashboard.classList.add('hidden');
+                landingPage.classList.remove('hidden');
+                userDisplay.classList.add('hidden');
+                userAvatar.classList.add('hidden');
+                notificationBell.classList.add('hidden');
+                authToggle.innerHTML = '<i class="fas fa-sign-in-alt mr-1"></i>Login';
+                authToggle.onclick = showAuthModal;
+            }
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('welcomeUserName').textContent = currentUser.fullName;
+            document.getElementById('studyStreak').textContent = studyStreak;
+            document.getElementById('userLevel').textContent = userLevel;
+            document.getElementById('userPoints').textContent = userPoints.toLocaleString();
+            document.getElementById('achievementsCount').textContent = achievements.length;
+            document.getElementById('quizzesCount').textContent = quizHistory.length;
+            
+            // Update daily progress (example)
+            const dailyGoal = 3; // 3 hours
+            const currentProgress = Math.min(2.5, dailyGoal); // Example progress
+            const progressPercent = (currentProgress / dailyGoal) * 100;
+            document.getElementById('dailyProgress').textContent = `${currentProgress}/${dailyGoal} hours`;
+            document.getElementById('dailyProgressBar').style.width = `${progressPercent}%`;
+        }
+
+        function updateWelcomeMessage() {
+            const hour = new Date().getHours();
+            let greeting = 'Good evening';
+            if (hour < 12) greeting = 'Good morning';
+            else if (hour < 18) greeting = 'Good afternoon';
+            
+            const welcomeElement = document.getElementById('welcomeUserName');
+            if (welcomeElement) {
+                welcomeElement.textContent = `${greeting}, ${currentUser.fullName}`;
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tab panels
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            
+            // Show selected tab panel
+            const targetTab = document.getElementById(tabName + 'Tab');
+            if (targetTab) {
+                targetTab.classList.remove('hidden');
+            }
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-primary', 'text-primary', 'bg-primary', 'bg-opacity-5');
+                btn.classList.add('border-transparent', 'text-gray-600', 'dark:text-gray-400');
+            });
+            
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-gray-600', 'dark:text-gray-400');
+                activeBtn.classList.add('border-primary', 'text-primary', 'bg-primary', 'bg-opacity-5');
+            }
+        }
+
+        // Study Notes functions
+        function showAddNoteModal() {
+            document.getElementById('addNoteModal').classList.remove('hidden');
+            document.getElementById('addNoteModal').classList.add('flex');
+        }
+
+        function closeAddNoteModal() {
+            document.getElementById('addNoteModal').classList.add('hidden');
+            document.getElementById('addNoteModal').classList.remove('flex');
+            document.getElementById('noteForm').reset();
+        }
+
+        function handleAddNote(e) {
+            e.preventDefault();
+            const title = document.getElementById('noteTitle').value;
+            const subject = document.getElementById('noteSubject').value;
+            const priority = document.getElementById('notePriority').value;
+            const content = document.getElementById('noteContent').value;
+
+            const note = {
+                id: Date.now(),
+                title: title,
+                subject: subject,
+                priority: priority,
+                content: content,
+                createdAt: new Date().toLocaleDateString(),
+                lastModified: new Date().toLocaleDateString()
+            };
+
+            studyNotes.push(note);
+            saveUserData();
+            closeAddNoteModal();
+            loadNotes();
+            updateNotesCount();
+            incrementUserPoints(10);
+            showNotification('Note saved successfully! +10 points 📝', 'success');
+            
+            if (studyNotes.length === 1) {
+                addAchievement('first_note', 'First Note', 'Created your first study note');
+            }
+        }
+
+        function deleteNote(noteId) {
+            showConfirmDialog('Are you sure you want to delete this note?', () => {
+                studyNotes = studyNotes.filter(note => note.id !== noteId);
+                saveUserData();
+                loadNotes();
+                updateNotesCount();
+                showNotification('Note deleted', 'info');
+            });
+        }
+
+        function filterNotes() {
+            const filter = document.getElementById('notesFilter').value;
+            loadNotes(filter);
+        }
+
+        function loadNotes(filter = 'all') {
+            const notesList = document.getElementById('notesList');
+            let filteredNotes = studyNotes;
+            
+            if (filter !== 'all') {
+                filteredNotes = studyNotes.filter(note => note.subject === filter);
+            }
+            
+            if (filteredNotes.length === 0) {
+                notesList.innerHTML = `
+                    <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+                        <i class="fas fa-sticky-note text-6xl mb-4 opacity-50"></i>
+                        <h4 class="text-lg font-medium mb-2">${filter === 'all' ? 'No notes yet' : `No ${filter} notes yet`}</h4>
+                        <p>Create your first study note to get started!</p>
+                        <button onclick="showAddNoteModal()" class="mt-4 bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg">
+                            Create Note
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const priorityColors = {
+                normal: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+                high: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
+                urgent: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300'
+            };
+
+            const subjectColors = {
+                mathematics: 'bg-blue-500',
+                science: 'bg-green-500',
+                english: 'bg-purple-500',
+                'social-studies': 'bg-orange-500',
+                history: 'bg-red-500',
+                geography: 'bg-teal-500'
+            };
+
+            notesList.innerHTML = filteredNotes.map(note => `
+                <div class="border border-gray-300 dark:border-gray-600 rounded-xl p-6 hover:shadow-lg transition-all bg-white dark:bg-gray-800">
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="font-bold text-lg text-gray-900 dark:text-white">${note.title}</h4>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2 py-1 rounded-full text-xs ${priorityColors[note.priority]}">${note.priority}</span>
+                            <button onclick="deleteNote(${note.id})" class="text-red-500 hover:text-red-700 p-1">
+                                <i class="fas fa-trash text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center mb-3 text-sm">
+                        <span class="${subjectColors[note.subject]} text-white px-3 py-1 rounded-full text-xs mr-3">${note.subject}</span>
+                        <span class="text-gray-600 dark:text-gray-400">Created: ${note.createdAt}</span>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">${note.content.substring(0, 200)}${note.content.length > 200 ? '...' : ''}</p>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600 flex justify-between items-center">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Last modified: ${note.lastModified}</span>
+                        <button onclick="viewFullNote(${note.id})" class="text-primary hover:text-primary-dark text-sm font-medium">
+                            Read More <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateNotesCount() {
+            document.getElementById('notesCount').textContent = studyNotes.length;
+            document.getElementById('totalNotesCount').textContent = studyNotes.length;
+        }
+
+        // Quiz functions
+        async function generateQuiz() {
+            const subject = document.getElementById('quizSubject').value;
+            const difficulty = document.getElementById('quizDifficulty').value;
+            
+            const quizSelection = document.getElementById('quizSelection');
+            const quizLoading = document.getElementById('quizLoading');
+            
+            quizSelection.classList.add('hidden');
+            quizLoading.classList.remove('hidden');
+
+            const questionCount = {
+                'easy': 5,
+                'medium': 8,
+                'hard': 10
+            }[difficulty];
+
+            const prompt = `@Claude-Sonnet-4 Create a ${difficulty} ${subject} quiz for Ghanaian ${currentUser.gradeLevel} students. Generate exactly ${questionCount} multiple choice questions with 4 options each (A, B, C, D). 
+
+Please provide ONLY a valid JSON response with this exact structure and no additional text:
+
+{
+  "subject": "${subject}",
+  "difficulty": "${difficulty}",
+  "questions": [
+    {
+      "question": "Question text here",
+      "options": ["A. Option 1", "B. Option 2", "C. Option 3", "D. Option 4"],
+      "correct": 0,
+      "explanation": "Explanation of the correct answer"
+    }
+  ]
+}
+
+Make questions relevant to Ghana's curriculum and context. Ensure correct answer index is accurate (0=A, 1=B, 2=C, 3=D).`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: 'quiz-handler',
+                    stream: false,
+                    openChat: false
+                });
+            } catch (error) {
+                quizLoading.classList.add('hidden');
+                showNotification('Failed to generate quiz. Please try again.', 'error');
+                showQuizSelection();
+            }
+        }
+
+        function parseQuizFromResponse(content) {
+            // Try to extract JSON from the response
+            const jsonMatch = content.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) {
+                throw new Error('No JSON found in response');
+            }
+            
+            const jsonStr = jsonMatch[0];
+            return JSON.parse(jsonStr);
+        }
+
+        function startQuiz(quizData) {
+            currentQuiz = quizData;
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            
+            const quizLoading = document.getElementById('quizLoading');
+            const quizContainer = document.getElementById('quizContainer');
+            
+            quizLoading.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            
+            // Start timer (15 minutes)
+            startQuizTimer(15 * 60);
+            
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = currentQuiz.questions[currentQuestionIndex];
+            const quizQuestion = document.getElementById('quizQuestion');
+            const quizOptions = document.getElementById('quizOptions');
+            const currentQuestionSpan = document.getElementById('currentQuestion');
+            const totalQuestionsSpan = document.getElementById('totalQuestions');
+            const quizProgress = document.querySelector('#quizProgress > div');
+            const prevBtn = document.getElementById('prevQuizBtn');
+            const nextBtn = document.getElementById('nextQuizBtn');
+            
+            currentQuestionSpan.textContent = currentQuestionIndex + 1;
+            totalQuestionsSpan.textContent = currentQuiz.questions.length;
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / currentQuiz.questions.length) * 100;
+            quizProgress.style.width = `${progress}%`;
+            
+            // Display question
+            quizQuestion.innerHTML = `
+                <h4 class="text-lg font-medium mb-4">${question.question}</h4>
+            `;
+            
+            // Display options
+            quizOptions.innerHTML = question.options.map((option, index) => `
+                <div class="quiz-option border border-gray-300 dark:border-gray-600 p-4 rounded-lg" onclick="selectOption(${index})">
+                    <label class="cursor-pointer block">
+                        <input type="radio" name="quizOption" value="${index}" class="sr-only">
+                        <span class="font-medium">${option}</span>
+                    </label>
+                </div>
+            `).join('');
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.textContent = currentQuestionIndex === currentQuiz.questions.length - 1 ? 'Finish Quiz' : 'Next';
+            
+            // Restore previous answer if exists
+            if (userAnswers[currentQuestionIndex] !== undefined) {
+                selectOption(userAnswers[currentQuestionIndex], false);
+            }
+        }
+
+        function selectOption(index, save = true) {
+            // Remove previous selection
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.classList.remove('selected');
+                option.querySelector('input').checked = false;
+            });
+            
+            // Select new option
+            const selectedOption = document.querySelectorAll('.quiz-option')[index];
+            selectedOption.classList.add('selected');
+            selectedOption.querySelector('input').checked = true;
+            
+            if (save) {
+                userAnswers[currentQuestionIndex] = index;
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < currentQuiz.questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function startQuizTimer(seconds) {
+            const timerElement = document.getElementById('quizTimer');
+            
+            quizTimer = setInterval(() => {
+                const minutes = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                timerElement.textContent = `${minutes}:${secs.toString().padStart(2, '0')}`;
+                
+                if (seconds <= 0) {
+                    clearInterval(quizTimer);
+                    finishQuiz();
+                }
+                seconds--;
+            }, 1000);
+        }
+
+        function finishQuiz() {
+            if (quizTimer) {
+                clearInterval(quizTimer);
+            }
+            
+            // Calculate score
+            let correctAnswers = 0;
+            currentQuiz.questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    correctAnswers++;
+                }
+            });
+            
+            const score = Math.round((correctAnswers / currentQuiz.questions.length) * 100);
+            
+            // Save quiz to history
+            const quizResult = {
+                id: Date.now(),
+                subject: currentQuiz.subject,
+                difficulty: currentQuiz.difficulty,
+                score: score,
+                correctAnswers: correctAnswers,
+                totalQuestions: currentQuiz.questions.length,
+                completedAt: new Date().toLocaleDateString(),
+                timeTaken: calculateTimeTaken()
+            };
+            
+            quizHistory.push(quizResult);
+            saveUserData();
+            
+            // Award points
+            const pointsEarned = score + (currentQuiz.difficulty === 'hard' ? 20 : currentQuiz.difficulty === 'medium' ? 10 : 5);
+            incrementUserPoints(pointsEarned);
+            
+            // Show results
+            showQuizResults(quizResult);
+            
+            // Check achievements
+            if (score >= 90) {
+                addAchievement('quiz_master', 'Quiz Master', 'Scored 90% or higher on a quiz');
+            }
+            if (quizHistory.length === 1) {
+                addAchievement('first_quiz', 'First Quiz', 'Completed your first quiz');
+            }
+        }
+
+        function calculateTimeTaken() {
+            // This is a simplified version - in real app, track actual time
+            return '5:23';
+        }
+
+        function showQuizResults(result) {
+            const quizContainer = document.getElementById('quizContainer');
+            const quizResults = document.getElementById('quizResults');
+            
+            quizContainer.classList.add('hidden');
+            quizResults.classList.remove('hidden');
+            
+            document.getElementById('quizScore').textContent = `${result.score}%`;
+            document.getElementById('correctAnswers').textContent = result.correctAnswers;
+            document.getElementById('timeTaken').textContent = result.timeTaken;
+            
+            showNotification(`Quiz completed! You scored ${result.score}% and earned ${result.score + 10} points! 🎉`, 'success');
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            const quizResults = document.getElementById('quizResults');
+            const quizContainer = document.getElementById('quizContainer');
+            
+            quizResults.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            
+            startQuizTimer(15 * 60);
+            displayQuestion();
+        }
+
+        function showQuizSelection() {
+            const quizSelection = document.getElementById('quizSelection');
+            const quizContainer = document.getElementById('quizContainer');
+            const quizResults = document.getElementById('quizResults');
+            
+            quizContainer.classList.add('hidden');
+            quizResults.classList.add('hidden');
+            quizSelection.classList.remove('hidden');
+        }
+
+        // AI Tutor functions
+        async function askTutor() {
+            const subject = document.getElementById('tutorSubject').value;
+            const questionType = document.getElementById('questionType').value;
+            const question = document.getElementById('tutorQuestion').value.trim();
+            
+            if (!question) {
+                showNotification('Please enter a question', 'error');
+                return;
+            }
+
+            addChatMessage('user', question);
+            addChatMessage('tutor', 'Let me think about that...', false, true);
+
+            const contextMap = {
+                'general': 'general question',
+                'homework': 'homework help',
+                'concept': 'concept explanation', 
+                'practice': 'practice problems'
+            };
+
+            const prompt = `@Claude-Sonnet-4 As an AI tutor for Ghanaian ${currentUser.gradeLevel} students, help with this ${subject} ${contextMap[questionType]}. Provide a clear, educational explanation suitable for students in Ghana. Include examples where helpful and relate to Ghanaian context when relevant.
+
+Question: ${question}
+
+Please provide a comprehensive but easy-to-understand answer with step-by-step explanations if applicable. Use markdown formatting for better readability.`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: 'tutor-handler',
+                    stream: true,
+                    openChat: false
+                });
+                
+                // Clear the question input
+                document.getElementById('tutorQuestion').value = '';
+            } catch (error) {
+                updateChatMessage('tutor', `Sorry, I encountered an error: ${error.message}`, true);
+            }
+        }
+
+        function addChatMessage(sender, content, isError = false, isTyping = false) {
+            const tutorChat = document.getElementById('tutorChat');
+            const messageId = `msg-${Date.now()}`;
+            
+            const messageElement = document.createElement('div');
+            messageElement.id = messageId;
+            messageElement.className = 'flex items-start space-x-3 mb-4';
+            
+            if (sender === 'user') {
+                messageElement.innerHTML = `
+                    <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%235D5CDE'/><circle cx='16' cy='12' r='4' fill='white'/><path d='M8 24c0-4.4 3.6-8 8-8s8 3.6 8 8' fill='white'/></svg>" class="w-8 h-8 rounded-full">
+                    <div class="bg-primary text-white p-3 rounded-lg max-w-xs ml-auto">
+                        <p class="text-sm">${content}</p>
+                    </div>
+                `;
+            } else {
+                messageElement.innerHTML = `
+                    <div class="bg-gradient-to-r from-blue-400 to-purple-500 p-2 rounded-full">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-3 rounded-lg max-w-lg shadow-sm">
+                        <div class="markdown-content text-sm ${isError ? 'text-red-500' : ''} ${isTyping ? 'typing-indicator' : ''}">${isTyping ? content : marked.parse(content)}</div>
+                    </div>
+                `;
+            }
+            
+            tutorChat.appendChild(messageElement);
+            tutorChat.scrollTop = tutorChat.scrollHeight;
+            
+            return messageId;
+        }
+
+        function updateChatMessage(sender, content, isError = false) {
+            const messages = document.querySelectorAll('#tutorChat .markdown-content');
+            const lastMessage = messages[messages.length - 1];
+            
+            if (lastMessage) {
+                lastMessage.classList.remove('typing-indicator');
+                lastMessage.innerHTML = isError ? `<p class="text-red-500">${content}</p>` : marked.parse(content);
+                document.getElementById('tutorChat').scrollTop = document.getElementById('tutorChat').scrollHeight;
+            }
+        }
+
+        function quickAsk(question) {
+            document.getElementById('tutorQuestion').value = question;
+            askTutor();
+        }
+
+        function attachImage() {
+            document.getElementById('imageAttachment').click();
+        }
+
+        function incrementUserStats(stat) {
+            // Update user statistics
+            const questionsAskedElement = document.getElementById('questionsAsked');
+            const timeSpentElement = document.getElementById('timeSpent');
+            
+            if (stat === 'questionsAsked' && questionsAskedElement) {
+                const current = parseInt(questionsAskedElement.textContent) || 0;
+                questionsAskedElement.textContent = current + 1;
+            }
+            
+            // Update time spent (simplified)
+            if (timeSpentElement) {
+                const minutes = Math.floor((Date.now() - sessionStartTime) / 60000);
+                timeSpentElement.textContent = `${minutes} min`;
+            }
+        }
+
+        // Language Learning functions
+        function selectLanguage(language) {
+            selectedLanguage = language;
+            const languageNames = {
+                'twi': 'Twi (Akan)',
+                'ga': 'Ga',
+                'ewe': 'Ewe'
+            };
+            
+            document.getElementById('selectedLanguageName').textContent = languageNames[language];
+            document.getElementById('languageLearning').classList.remove('hidden');
+            
+            // Update language selection UI
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.style.opacity = '0.6';
+                btn.style.transform = 'scale(0.95)';
+            });
+        }
+
+        async function translatePhrase() {
+            const englishPhrase = document.getElementById('englishPhrase').value.trim();
+            
+            if (!englishPhrase) {
+                showNotification('Please enter an English phrase', 'error');
+                return;
+            }
+
+            const translationLoading = document.getElementById('translationLoading');
+            const translationResult = document.getElementById('translationResult');
+            
+            translationLoading.classList.remove('hidden');
+            translationResult.classList.add('hidden');
+
+            const languageNames = {
+                'twi': 'Twi (Akan)',
+                'ga': 'Ga',
+                'ewe': 'Ewe'
+            };
+
+            const prompt = `@Claude-Sonnet-4 Please help translate this English phrase to ${languageNames[selectedLanguage]} and provide comprehensive language learning assistance:
+
+English phrase: "${englishPhrase}"
+
+Please provide a detailed response with:
+
+## Translation
+The accurate translation in ${languageNames[selectedLanguage]}
+
+## Pronunciation Guide
+Phonetic spelling to help with pronunciation (using English sounds)
+
+## Grammar Notes
+Brief explanation of grammatical structure if relevant
+
+## Cultural Context
+Any cultural significance or appropriate usage context
+
+## Example Sentences
+1-2 example sentences using the translated phrase in ${languageNames[selectedLanguage]} with English translations
+
+## Related Phrases
+2-3 related common phrases that might be useful
+
+Format your response clearly with markdown headers for easy reading.`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: 'translate-handler',
+                    stream: true,
+                    openChat: false
+                });
+            } catch (error) {
+                translationLoading.classList.add('hidden');
+                translationResult.classList.remove('hidden');
+                document.getElementById('translationContent').innerHTML = `<p class="text-red-500">Error: ${error.message}</p>`;
+            }
+        }
+
+        function practiceListening() {
+            showNotification('Listening practice feature coming soon! 🎧', 'info');
+        }
+
+        function speakTranslation() {
+            // This would integrate with ElevenLabs for pronunciation
+            const currentTranslation = document.getElementById('translationContent').textContent;
+            if (currentTranslation) {
+                showNotification('Text-to-speech feature coming soon! 🔊', 'info');
+            }
+        }
+
+        function saveToVocabulary() {
+            const englishPhrase = document.getElementById('englishPhrase').value.trim();
+            const translationContent = document.getElementById('translationContent').textContent;
+            
+            if (englishPhrase && translationContent) {
+                const vocabularyItem = {
+                    id: Date.now(),
+                    english: englishPhrase,
+                    language: selectedLanguage,
+                    translation: translationContent.substring(0, 100), // First part of translation
+                    savedAt: new Date().toLocaleDateString()
+                };
+                
+                vocabularyBank.push(vocabularyItem);
+                saveUserData();
+                updateVocabularyList();
+                showNotification('Added to vocabulary bank! 📚', 'success');
+                incrementUserPoints(5);
+            }
+        }
+
+        function updateVocabularyList() {
+            const vocabularyList = document.getElementById('vocabularyList');
+            
+            if (vocabularyBank.length === 0) {
+                vocabularyList.innerHTML = `
+                    <div class="text-center text-gray-500 dark:text-gray-400 py-4">
+                        <i class="fas fa-bookmark text-2xl mb-2"></i>
+                        <p class="text-sm">No saved vocabulary yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            vocabularyList.innerHTML = vocabularyBank.slice(-5).map(item => `
+                <div class="p-2 bg-white dark:bg-gray-800 rounded border text-xs">
+                    <div class="font-medium">${item.english}</div>
+                    <div class="text-gray-600 dark:text-gray-400">${item.language}</div>
+                </div>
+            `).join('');
+        }
+
+        // Performance Chart
+        function initializePerformanceChart() {
+            const ctx = document.getElementById('performanceChart');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Study Hours',
+                        data: [2, 3, 1, 4, 2, 5, 3],
+                        borderColor: '#5D5CDE',
+                        backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Quiz Scores',
+                        data: [75, 80, 70, 90, 85, 95, 88],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Calendar functions
+        function generateCalendar() {
+            const calendarDays = document.getElementById('calendarDays');
+            if (!calendarDays) return;
+            
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            let html = '';
+            
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div class="p-2"></div>';
+            }
+            
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isToday = day === now.getDate();
+                const classes = isToday 
+                    ? 'p-2 text-center font-medium bg-primary text-white rounded-lg cursor-pointer'
+                    : 'p-2 text-center hover:bg-gray-100 dark:hover:bg-gray-700 rounded cursor-pointer';
+                
+                html += `<div class="${classes}">${day}</div>`;
+            }
+            
+            calendarDays.innerHTML = html;
+        }
+
+        function previousMonth() {
+            // Calendar navigation - would be implemented for full calendar functionality
+            showNotification('Calendar navigation coming soon!', 'info');
+        }
+
+        function nextMonth() {
+            // Calendar navigation - would be implemented for full calendar functionality  
+            showNotification('Calendar navigation coming soon!', 'info');
+        }
+
+        // Study Materials Generation
+        async function generateStudyMaterial(subject) {
+            const materialsLoading = document.getElementById('materialsLoading');
+            const generatedMaterials = document.getElementById('generatedMaterials');
+            
+            materialsLoading.classList.remove('hidden');
+            generatedMaterials.classList.add('hidden');
+
+            const prompt = `@Claude-Sonnet-4 Create comprehensive study materials for ${subject} suitable for Ghanaian ${currentUser.gradeLevel} students. Include:
+
+## Topic Overview
+Brief introduction to key concepts
+
+## Key Concepts
+3-5 main concepts with clear explanations
+
+## Practice Problems
+${subject === 'mathematics' ? 'Step-by-step worked examples with solutions' : 'Sample questions with detailed answers'}
+
+## Study Tips
+Specific tips for mastering this subject
+
+## Ghana Context
+How this subject relates to Ghana's development and daily life
+
+## Additional Resources
+Suggestions for further learning
+
+Make it engaging, practical, and aligned with Ghana's educational curriculum. Use clear headings and bullet points for easy reading.`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: 'materials-handler',
+                    stream: true,
+                    openChat: false
+                });
+            } catch (error) {
+                materialsLoading.classList.add('hidden');
+                showNotification('Failed to generate materials. Please try again.', 'error');
+            }
+        }
+
+        // Utility functions
+        function incrementUserPoints(points) {
+            userPoints += points;
+            
+            // Check for level up
+            const newLevel = Math.floor(userPoints / 500) + 1;
+            if (newLevel > userLevel) {
+                userLevel = newLevel;
+                showNotification(`🎉 Level Up! You're now level ${userLevel}!`, 'success');
+                addAchievement('level_up', 'Level Up!', `Reached level ${userLevel}`);
+            }
+            
+            updateDashboardStats();
+            saveUserData();
+        }
+
+        function addAchievement(id, title, description) {
+            if (!achievements.find(a => a.id === id)) {
+                achievements.push({
+                    id: id,
+                    title: title,
+                    description: description,
+                    unlockedAt: new Date().toLocaleDateString()
+                });
+                
+                showNotification(`🏆 Achievement Unlocked: ${title}!`, 'success');
+                updateDashboardStats();
+                saveUserData();
+            }
+        }
+
+        function scrollToFeatures() {
+            document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Quick Actions and Tools
+        function openPomodoroTimer() {
+            showNotification('Pomodoro timer feature coming soon! ⏱️', 'info');
+        }
+
+        function generateFlashcards() {
+            showNotification('Flashcard generator coming soon! 🃏', 'info');
+        }
+
+        function findStudyMusic() {
+            showNotification('Study music recommendations coming soon! 🎵', 'info');
+        }
+
+        function showQuickActionsModal() {
+            showNotification('Quick actions menu coming soon! ⚡', 'info');
+        }
+
+        // Storage functions (simulated since localStorage isn't available)
+        function saveUserData() {
+            // In a real app, this would save to a backend database
+            // For demo purposes, we'll just keep data in memory
+        }
+
+        function loadUserData() {
+            // In a real app, this would load from a backend database
+            // For demo purposes, data is lost on refresh
+        }
+
+        function clearUserData() {
+            // In a real app, this would clear user session from backend
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                warning: 'bg-yellow-500'
+            };
+
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                info: 'fas fa-info-circle',
+                warning: 'fas fa-exclamation-triangle'
+            };
+
+            const notification = document.createElement('div');
+            notification.className = `notification-slide ${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <i class="${icons[type]}"></i>
+                    <span class="flex-1">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-white hover:text-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            const container = document.getElementById('notificationContainer');
+            container.appendChild(notification);
+
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 backdrop-blur-sm';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
+                    <div class="text-center mb-6">
+                        <i class="fas fa-question-circle text-4xl text-yellow-500 mb-4"></i>
+                        <h3 class="text-xl font-bold mb-2">Confirm Action</h3>
+                        <p class="text-gray-600 dark:text-gray-400">${message}</p>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button class="cancel-btn flex-1 px-6 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl font-medium transition-all">Cancel</button>
+                        <button class="confirm-btn flex-1 px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-all">Confirm</button>
+                    </div>
+                </div>
+            `;
+            
+            modal.querySelector('.cancel-btn').onclick = () => modal.remove();
+            modal.querySelector('.confirm-btn').onclick = () => {
+                modal.remove();
+                onConfirm();
+            };
+            
+            document.body.appendChild(modal);
+        }
+
+        // Additional helper functions
+        function viewFullNote(noteId) {
+            const note = studyNotes.find(n => n.id === noteId);
+            if (note) {
+                showConfirmDialog(`<div class="text-left"><h4 class="font-bold mb-2">${note.title}</h4><p class="text-sm mb-4">${note.content}</p></div>`, () => {});
+            }
+        }
+
+        function quickSchedule(duration, subject) {
+            showNotification(`Scheduled ${duration} ${subject} session for today! 📅`, 'success');
+            incrementUserPoints(5);
+        }
+
+        function joinGroup(groupId) {
+            showNotification('Joined study group! Welcome! 👥', 'success');
+            incrementUserPoints(15);
+        }
+
+        function joinNewGroup(groupId) {
+            showNotification(`Successfully joined ${groupId} learning group! 🎉`, 'success');
+            incrementUserPoints(20);
+        }
+
+        function showCreateGroupModal() {
+            showNotification('Group creation feature coming soon! 👥', 'info');
+        }
+
+        function showAddScheduleModal() {
+            showNotification('Schedule creation feature coming soon! 📅', 'info');
+        }
+    </script>
+</body>
+</html>
